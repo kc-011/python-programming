@@ -6,12 +6,14 @@ from langchain_core.prompts import ChatPromptTemplate
 import os
 
 load_dotenv()
-embeddings = OpenAIEmbeddings(model="gemini-embedding-001", api_key=os.getenv('GEMINI_API_KEY'), base_url=os.getenv('GEMINI_BASE_URL'),
-                            check_embedding_ctx_length=False,
-                            chunk_size=100)
+from local_embedding import LocalEmbeddings
+embeddings = LocalEmbeddings()
+# embeddings = OpenAIEmbeddings(model="gemini-embedding-001", api_key=os.getenv('GEMINI_API_KEY'), base_url=os.getenv('GEMINI_BASE_URL'),
+#                             check_embedding_ctx_length=False,
+#                             chunk_size=100)
 vectorstore = Chroma(persist_directory='./chroma_db', embedding_function=embeddings,
                      collection_name='hcverma')
-retriever = vectorstore.as_retriever(search_type='similarity', search_kwargs={'k':3, 'score_threshold':0.5})
+retriever = vectorstore.as_retriever(search_type='similarity', search_kwargs={'k':3})
 GROQ = os.getenv('GROQ_API_KEY')
 llm = ChatOpenAI(model= 'openai/gpt-oss-120b', api_key=GROQ, base_url=os.getenv('GROQ_BASE_URL'))
 prompt = ChatPromptTemplate.from_template("""
